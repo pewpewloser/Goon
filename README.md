@@ -15,3 +15,43 @@ rojo serve
 ```
 
 For more help, check out [the Rojo documentation](https://rojo.space/docs).
+
+## Seamless portals
+
+The Rojo `Client` LocalScript starts `ModuleScripts.MechanicService`. It automatically
+registers each Model directly under `Workspace.Mechanics.SeamlessPortal`.
+If that folder is absent, it looks under `Workspace.MechanicParts.SeamlessPortal`.
+Keep the older standalone portal scripts disabled when running the Rojo client.
+
+```text
+Workspace
+  Mechanics
+    SeamlessPortal
+      ElevatorPortal (Model)
+        Portal (Part)
+        PortalExit (Part)
+        RenderPositionA (Part, optional)
+        RenderPositionB (Part, optional)
+```
+
+Anchor the parts, disable collisions and set transparency to 1. The entrance
+uses the Front face of `Portal`. The exit uses the center of `PortalExit`, with
+its Front pointing in the direction of travel. The return opening matches the
+entrance size. Place the optional markers at opposite corners of the destination
+scenery. Missing or flat bounds use an 80-stud corridor. The aliases
+`ViewportElevator`, `PortalRegion_A` and `PortalRegion_B` also work inside a model.
+
+For custom names, call the service from client code with the actual parts.
+Registration enables two-way crossing and can be repeated to update a model.
+
+```luau
+local player = game:GetService("Players").LocalPlayer
+local client = player:WaitForChild("PlayerScripts"):WaitForChild("Client")
+local MechanicService = require(client.ModuleScripts.MechanicService)
+local model = workspace.Mechanics.SeamlessPortal.ElevatorPortal
+MechanicService:SeamlessTeleportPlayer(player, model, model.Door, nil, nil, model.Landing)
+```
+
+The example uses `Door` and `Landing` in place of the two default endpoint names.
+Pass the two marker parts in the middle slots to override the default bounds.
+Shared rendering and streaming settings live in `ViewportPortal/Config.luau`.

@@ -1,0 +1,14 @@
+[package]
+name = "bravy/goon"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+
+[dependencies]
+ByteNetMax = "elitriare/bytenet-max@0.2.7"
+
+[server-dependencies]
+# Server-exclusive libraries go here
+
+[dev-dependencies]
+# Testing and development libraries go here

@@ -3,11 +3,15 @@
   "tree": {
     "$className": "DataModel",
 
-    "ReplicatedStorage": {
-      "Shared": {
-        "$path": "src/shared"
-      }
-    },
+"ReplicatedStorage": {
+  "Shared": {
+    "$path": "src/shared",
+    "ExternalLibs": {
+      "$path": "Packages"
+    }
+  }
+},
+
 
     "ServerScriptService": {
       "Server": {
