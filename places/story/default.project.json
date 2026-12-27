@@ -1,0 +1,36 @@
+{
+  "name": "Goon - Story",
+  "servePort": 34873,
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "../../src/shared",
+        "ExternalLibs": {
+          "$path": "../../Packages"
+        }
+      },
+      "PlaceShared": {
+        "$path": "shared"
+      }
+    },
+    "ServerScriptService": {
+      "Server": {
+        "$path": "../../src/server"
+      },
+      "PlaceServer": {
+        "$path": "server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$path": "../../src/client"
+        },
+        "PlaceClient": {
+          "$path": "client"
+        }
+      }
+    }
+  }
+}
