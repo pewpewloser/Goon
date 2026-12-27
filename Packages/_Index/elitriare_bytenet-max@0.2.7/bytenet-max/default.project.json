@@ -1,6 +1,11 @@
 {
   "name": "bytenet-max",
   "tree": {
+    "$properties": {
+      "SerializedOverrides": {
+        "BinaryString": ""
+      }
+    },
     "$path": "src"
   }
 }
