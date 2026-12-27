@@ -2,31 +2,35 @@
   "name": "Goon",
   "tree": {
     "$className": "DataModel",
-
-"ReplicatedStorage": {
-  "Shared": {
-    "$path": "src/shared",
-    "ExternalLibs": {
-      "$path": "Packages"
-    }
-  }
-},
-
-
+    "ReplicatedStorage": {
+      "Shared": {
+        "$path": "src/shared",
+        "ExternalLibs": {
+          "$path": "Packages"
+        }
+      },
+      "PlaceShared": {
+        "$path": "places/main/shared"
+      }
+    },
     "ServerScriptService": {
       "Server": {
         "$path": "src/server"
+      },
+      "PlaceServer": {
+        "$path": "places/main/server"
       }
     },
-
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "Client": {
           "$path": "src/client"
+        },
+        "PlaceClient": {
+          "$path": "places/main/client"
         }
       }
     },
-
     "Workspace": {
       "$properties": {
         "FilteringEnabled": true
