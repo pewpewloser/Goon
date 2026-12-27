@@ -1,5 +1,5 @@
 {
-  "name": "Goon - Story",
+  "name": "Goon - Lobby",
   "servePort": 34873,
   "tree": {
     "$className": "DataModel",

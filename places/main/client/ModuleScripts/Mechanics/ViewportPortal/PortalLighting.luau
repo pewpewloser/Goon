@@ -28,11 +28,12 @@ function PortalLighting.sync(windows)
 	for _, window in windows do
 		local bg = window.background
 		local backdrop = window.sky or window.viewport
-		backdrop.BackgroundColor3 = Color3.new(bg.R * skyTint.R, bg.G * skyTint.G, bg.B * skyTint.B)
-		if window.sky then window.sky.ImageColor3 = skyTint end
+		local effects = window.effects
+		backdrop.BackgroundColor3 = effects:tint(Color3.new(bg.R * skyTint.R, bg.G * skyTint.G, bg.B * skyTint.B))
+		if window.sky then window.sky.ImageColor3 = effects:tint(skyTint) end
 		window.dirty = true
-		if not next(window.lamps) then window.viewport.Ambient = Lighting.Ambient end
-		window.viewport.LightColor = color
+		if not next(window.lamps) then window.viewport.Ambient = effects:ambient(Lighting.Ambient) end
+		window.viewport.LightColor = effects:color(color)
 		window.viewport.LightDirection = -source
 	end
 end
@@ -74,7 +75,10 @@ local function sampleLamps(window, lamps)
 		local state = window.lamps[light]
 		if not state or state.pos ~= pos or state.color ~= light.Color
 			or state.range ~= light.Range or state.power ~= light.Brightness then
-			state = {pos = pos, color = light.Color, range = light.Range, power = light.Brightness}
+			state = {
+				pos = pos, color = light.Color, tint = window.effects:color(light.Color),
+				range = light.Range, power = light.Brightness,
+			}
 			window.lamps[light] = state
 			window.dirty = true
 		end
@@ -91,13 +95,13 @@ end
 -- Reserve a limited amount of brightness for lamps in each color channel.
 -- Zero world brightness must not turn the whole room white.
 local function lampAmbient(window)
-	local base = Lighting.Ambient
+	local base = window.effects:ambient(Lighting.Ambient)
 	local r, g, b = 0, 0, 0
 	for _, lamp in window.lamps do
 		local power = lamp.power * Config.POINT_LIGHT_GAIN
-		r += lamp.color.R * power
-		g += lamp.color.G * power
-		b += lamp.color.B * power
+		r += lamp.tint.R * power
+		g += lamp.tint.G * power
+		b += lamp.tint.B * power
 	end
 	local function channel(value, power)
 		return value + (1 - value) * 0.5 * power / (0.4 + power)
@@ -113,10 +117,10 @@ local function compensate(value, light, ambient)
 end
 
 local function shade(window, parts)
-	local base = Lighting.Ambient
+	local base = window.effects:ambient(Lighting.Ambient)
 	local ambient = window.viewport.Ambient
 	for part, copy in parts do
-		local color = part.Color
+		local color = window.effects:color(part.Color)
 		if not next(window.lamps) or part.Transparency == 1 or part.Material == Enum.Material.Neon then
 			copy.Color = color
 			continue
@@ -131,9 +135,9 @@ local function shade(window, parts)
 			-- A single large floor can extend far past the lamp's radius.
 			local coverage = math.min(1, 2 * lamp.range / span)
 			local gain = Config.POINT_LIGHT_GAIN * lamp.power * falloff^2 * coverage
-			r += lamp.color.R * gain
-			g += lamp.color.G * gain
-			b += lamp.color.B * gain
+			r += lamp.tint.R * gain
+			g += lamp.tint.G * gain
+			b += lamp.tint.B * gain
 		end
 		copy.Color = Color3.new(
 			compensate(color.R, r, ambient.R),

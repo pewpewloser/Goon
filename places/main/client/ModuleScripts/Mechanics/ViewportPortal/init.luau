@@ -1,6 +1,7 @@
 -- A controller owns one model. The service owns the shared player and camera loop.
 local Lighting = game:GetService("Lighting")
 local Config = require(script.Config)
+local PortalEffects = require(script.PortalEffects)
 local PortalLighting = require(script.PortalLighting)
 local PortalStreaming = require(script.PortalStreaming)
 local PortalView = require(script.PortalView)
@@ -16,7 +17,7 @@ local function hideMarker(part)
 	part.CanTouch = false
 end
 
-local function connectPortal(playerGui, portal, exit, a, b, template, stream, label)
+local function connectPortal(playerGui, portal, exit, a, b, template, stream, label, effects)
 	local wasEnabled = template and template.Enabled
 	if template then template.Enabled = false end
 	local originals = {}
@@ -36,8 +37,8 @@ local function connectPortal(playerGui, portal, exit, a, b, template, stream, la
 	back.Transparency = 1
 	back.CastShadow = false
 	hideMarker(back)
-	local forward = PortalView.new(playerGui, "PortalEntranceGui_" .. label, portal, template)
-	local reverse = PortalView.new(playerGui, "PortalReturnGui_" .. label, back, template)
+	local forward = PortalView.new(playerGui, "PortalEntranceGui_" .. label, portal, template, effects)
+	local reverse = PortalView.new(playerGui, "PortalReturnGui_" .. label, back, template, effects)
 	forward.stream, reverse.stream = stream.exit, stream.entrance
 	local windows = { forward, reverse }
 	forward.opposite, reverse.opposite = reverse, forward
@@ -115,7 +116,7 @@ local function connectPortal(playerGui, portal, exit, a, b, template, stream, la
 		end
 	end
 	return {
-		windows = windows, align = align, pollScenes = pollScenes,
+		windows = windows, align = align, pollScenes = pollScenes, effects = effects,
 		playerGui = playerGui, portal = portal, exit = exit, a = a, b = b,
 		template = template, forward = forward.surface, reverse = reverse.surface,
 		back = back, disconnect = disconnect,
@@ -167,14 +168,15 @@ function Portal:Sync()
 	local template = portal:FindFirstChild("PortalSurface")
 	if template and not template:IsA("SurfaceGui") then template = nil end
 	local active = self.active
-	if active and active.playerGui == playerGui and active.portal == portal
+	local effects = PortalEffects.forModel(model)
+	if active and active.effects == effects and active.playerGui == playerGui and active.portal == portal
 		and active.exit == exit and active.a == a and active.b == b
 		and active.template == template and active.back.Parent == workspace
 		and active.forward.Parent == playerGui and active.reverse.Parent == playerGui then
 		return
 	end
 	self:Disconnect()
-	self.active = connectPortal(playerGui, portal, exit, a, b, template, self.stream, model.Name)
+	self.active = connectPortal(playerGui, portal, exit, a, b, template, self.stream, model.Name, effects)
 end
 
 return Portal

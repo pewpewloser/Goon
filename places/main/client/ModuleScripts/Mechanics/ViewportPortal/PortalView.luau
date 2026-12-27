@@ -12,7 +12,7 @@ local function isCharacterPart(part)
 	return false
 end
 
-local function copyPart(part, parent)
+local function copyPart(part, window)
 	local copy = part:Clone()
 	if not copy then return nil end
 	-- Keep visual components, never scripts, joints or nested geometry.
@@ -26,7 +26,8 @@ local function copyPart(part, parent)
 	copy.CanCollide = false
 	copy.CanTouch = false
 	copy.CanQuery = false
-	copy.Parent = parent
+	window.effects:prepareCopy(copy)
+	copy.Parent = window.content
 	return copy
 end
 
@@ -75,7 +76,7 @@ local function makeSky(surface, viewport)
 	return layer
 end
 
-function PortalView.new(playerGui, name, part, template)
+function PortalView.new(playerGui, name, part, template, effects)
 	local surface = Instance.new("SurfaceGui")
 	surface.Name = name
 	surface.Adornee = part
@@ -104,11 +105,12 @@ function PortalView.new(playerGui, name, part, template)
 	local content = Instance.new("Folder")
 	content.Name = "RegionContent"
 	content.Parent = viewport
-	local sky = makeSky(surface, viewport)
+	local sky = if effects.stripTextures then nil else makeSky(surface, viewport)
+	effects:attach(surface, viewport)
 	surface.Parent = playerGui
 	return {
 		surface = surface, viewport = viewport, camera = camera, content = content,
-		sky = sky, background = viewport.BackgroundColor3, lamps = {}, dirty = true,
+		sky = sky, effects = effects, background = viewport.BackgroundColor3, lamps = {}, dirty = true,
 		copies = {}, moving = {}, avatar = {}, nextRefresh = 0,
 	}
 end
@@ -122,7 +124,7 @@ function PortalView.refresh(window, center, size, params)
 		seen[part] = true
 		local copy = window.copies[part]
 		if not copy then
-			copy = copyPart(part, window.content)
+			copy = copyPart(part, window)
 			window.copies[part] = copy
 		end
 		if copy then
@@ -150,7 +152,7 @@ local function showAvatar(window, character)
 		if character then
 			for _, part in character:GetDescendants() do
 				if part:IsA("BasePart") and part.Archivable then
-					window.avatar[part] = copyPart(part, window.content)
+					window.avatar[part] = copyPart(part, window)
 				end
 			end
 		end
