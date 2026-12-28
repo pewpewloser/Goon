@@ -1,0 +1,114 @@
+{
+  "name": "Goon - Template",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "PlaceShared": {
+        "$properties": {
+          "ExplorerIconContent": {
+            "Content": "None"
+          },
+          "SerializedOverrides": {
+            "BinaryString": ""
+          }
+        },
+        "$path": "shared"
+      },
+      "Shared": {
+        "ExternalLibs": {
+          "$properties": {
+            "ExplorerIconContent": {
+              "Content": "None"
+            },
+            "SerializedOverrides": {
+              "BinaryString": ""
+            }
+          },
+          "$path": "../../Packages"
+        },
+        "$properties": {
+          "ExplorerIconContent": {
+            "Content": "None"
+          },
+          "SerializedOverrides": {
+            "BinaryString": ""
+          }
+        },
+        "$path": "../../src/shared"
+      },
+      "$properties": {
+        "SerializedOverrides": {
+          "BinaryString": ""
+        }
+      }
+    },
+    "ServerScriptService": {
+      "PlaceServer": {
+        "$properties": {
+          "ExplorerIconContent": {
+            "Content": "None"
+          },
+          "SerializedOverrides": {
+            "BinaryString": ""
+          }
+        },
+        "$path": "server"
+      },
+      "Server": {
+        "$properties": {
+          "SerializedOverrides": {
+            "BinaryString": ""
+          }
+        },
+        "$path": "../../src/server"
+      },
+      "$properties": {
+        "SerializedOverrides": {
+          "BinaryString": ""
+        }
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "Client": {
+          "$properties": {
+            "SerializedOverrides": {
+              "BinaryString": ""
+            }
+          },
+          "$path": "../../src/client"
+        },
+        "PlaceClient": {
+          "$properties": {
+            "ExplorerIconContent": {
+              "Content": "None"
+            },
+            "SerializedOverrides": {
+              "BinaryString": ""
+            }
+          },
+          "$path": "client"
+        },
+        "$properties": {
+          "SerializedOverrides": {
+            "BinaryString": ""
+          }
+        }
+      },
+      "$properties": {
+        "AvatarJointUpgrade": "Enabled",
+        "CameraMaxZoomDistance": 128.0,
+        "CameraMode": "LockFirstPerson",
+        "CharacterBreakJointsOnDeath": false,
+        "CharacterUseJumpPower": false,
+        "SerializedOverrides": {
+          "BinaryString": ""
+        },
+        "UseImprovedCharacterEvents": {
+          "Enum": 0
+        }
+      }
+    }
+  },
+  "servePort": 34874 
+}

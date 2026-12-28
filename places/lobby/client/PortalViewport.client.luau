@@ -20,7 +20,7 @@ local STREAM_DISTANCE = 80
 local STREAM_COOLDOWN = 12
 local LIGHTING_DISTANCE = 10
 local POINT_LIGHT_GAIN = 1 -- 0 disables simulated lamps
-local SKY_NAME = "" -- first Sky in Lighting, a specific name, or false for no sky
+local SKY_NAME = false -- first Sky in Lighting, a specific name, or false for no sky
 local NIGHT_SKY_TINT = Color3.fromRGB(36, 50, 82)
 local HALF_TURN = CFrame.Angles(0, math.pi, 0)
 

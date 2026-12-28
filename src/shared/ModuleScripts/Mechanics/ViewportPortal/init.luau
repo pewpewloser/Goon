@@ -1,11 +1,12 @@
--- A controller owns one model. The service owns the shared player and camera loop.
+-- One controller per portal model. PortalRuntime shares the camera and lamps.
 local Lighting = game:GetService("Lighting")
 local Config = require(script.Config)
 local PortalEffects = require(script.PortalEffects)
 local PortalLighting = require(script.PortalLighting)
+local PortalRuntime = require(script.PortalRuntime)
 local PortalStreaming = require(script.PortalStreaming)
 local PortalView = require(script.PortalView)
-local HALF_TURN = CFrame.Angles(0, math.pi, 0)
+local PortalMath = require(script.PortalMath)
 
 local Portal = {}
 Portal.__index = Portal
@@ -50,9 +51,7 @@ local function connectPortal(playerGui, portal, exit, a, b, template, stream, la
 	local function align()
 		if lastEntry == portal.CFrame and lastExit == exit.CFrame and lastSize == portal.Size then return false end
 		lastEntry, lastExit, lastSize = portal.CFrame, exit.CFrame, portal.Size
-		local entry = portal.CFrame * CFrame.new(0, 0, -portal.Size.Z / 2)
-		forward.source, forward.target = entry * HALF_TURN, exit.CFrame
-		reverse.source, reverse.target = exit.CFrame * HALF_TURN, entry
+		forward.source, forward.target, reverse.source, reverse.target = PortalMath.planes(portal, exit)
 		forward.aperture, reverse.aperture = portal.Size, portal.Size
 		back.Size = Vector3.new(portal.Size.X, portal.Size.Y, 0.05)
 		back.CFrame = exit.CFrame * CFrame.new(0, 0, back.Size.Z / 2)
@@ -132,9 +131,28 @@ local function resolve(model, override, defaultName, alias)
 end
 
 function Portal.new(player, model)
+	assert(typeof(model) == "Instance" and model:IsA("Model"), "Expected a portal Model")
 	return setmetatable({
 		player = player, model = model, stream = PortalStreaming.new(),
 	}, Portal)
+end
+
+function Portal:Start(entrance: Part?, markerA: Part?, markerB: Part?, exit: Part?)
+	for _, part in {entrance, markerA, markerB, exit} do
+		assert(typeof(part) == "Instance" and part:IsA("BasePart") and part:IsDescendantOf(self.model),
+			"Portal overrides must be parts inside the supplied model")
+	end
+	local door, destination = PortalMath.endpoints(self.model)
+	assert(not entrance or entrance == door, "Set EntranceName on the server's portal model to match this part")
+	assert(not exit or exit == destination, "Set ExitName on the server's portal model to match this part")
+	self.markerA, self.markerB = markerA, markerB
+	self:Sync()
+	if Config.ENABLED then PortalRuntime.add(self) end
+end
+
+function Portal:Destroy()
+	PortalRuntime.remove(self)
+	self:Disconnect()
 end
 
 function Portal:Disconnect()
@@ -146,11 +164,15 @@ end
 
 function Portal:Sync()
 	local model = self.model
+	if not Config.ENABLED or model:GetAttribute("PortalEnabled") == false then
+		self:Disconnect()
+		return
+	end
 	local playerGui = self.player:FindFirstChildOfClass("PlayerGui")
-	local portal = resolve(model, self.entrance, "Portal", "ViewportElevator")
-	local exit = resolve(model, self.exit, "PortalExit")
+	local portal, exit = PortalMath.endpoints(model)
 	PortalStreaming.preload(self.stream, self.player, portal, exit)
-	if not (playerGui and portal and exit) or portal == exit then
+	if not Config.SHOW_PREVIEWS or model:GetAttribute("ShowPreview") == false or not (playerGui and portal and exit)
+		or portal == exit or not portal.Anchored or not exit.Anchored then
 		self:Disconnect()
 		return
 	end

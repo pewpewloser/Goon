@@ -26,7 +26,7 @@ local function copyPart(part, window)
 	copy.CanCollide = false
 	copy.CanTouch = false
 	copy.CanQuery = false
-	window.effects:prepareCopy(copy)
+	if window.effects then window.effects:prepareCopy(copy) end
 	copy.Parent = window.content
 	return copy
 end
@@ -144,7 +144,7 @@ end
 
 -- When the body and camera straddle the threshold, show the live pose
 -- inside the window until the camera also reaches the other room.
-local function showAvatar(window, character)
+function PortalView.showAvatar(window, character, transform)
 	if window.character ~= character then
 		for _, copy in window.avatar do copy:Destroy() end
 		table.clear(window.avatar)
@@ -158,17 +158,17 @@ local function showAvatar(window, character)
 		end
 	end
 	for part, copy in window.avatar do
-		copy.CFrame = part.CFrame
+		copy.CFrame = if transform then transform * part.CFrame else part.CFrame
 		copy.LocalTransparencyModifier = part.LocalTransparencyModifier
 		copy.Transparency = part.Transparency
 	end
 end
 
-function PortalView.draw(window, real, size, character)
+function PortalView.draw(window, real, size, character, transform)
 	local eye = window.source:PointToObjectSpace(real:GetRenderCFrame().Position)
 	local visible = eye.Z > 0.001 and eye.Magnitude <= Config.RANGE
 	window.surface.Enabled = visible
-	showAvatar(window, visible and character or nil)
+	PortalView.showAvatar(window, visible and character or nil, transform)
 	if not visible then return end
 	PortalMath.project(window.camera, window.target, eye, size.Y)
 	if window.sky then window.sky.CurrentCamera.CFrame = window.camera.CFrame.Rotation end

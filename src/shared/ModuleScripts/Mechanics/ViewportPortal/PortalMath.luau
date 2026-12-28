@@ -1,5 +1,24 @@
 local Config = require(script.Parent.Config)
 local PortalMath = {}
+local HALF_TURN = CFrame.Angles(0, math.pi, 0)
+
+-- Custom endpoints are defined on the map, so both sides resolve the same
+-- parts even when no player has the destination streamed in.
+function PortalMath.endpoints(model)
+	local doorName = model:GetAttribute("EntranceName")
+	local exitName = model:GetAttribute("ExitName")
+	local door = model:FindFirstChild(if type(doorName) == "string" then doorName else "Portal", true)
+	if not door and not doorName then door = model:FindFirstChild("ViewportElevator", true) end
+	local exit = model:FindFirstChild(if type(exitName) == "string" then exitName else "PortalExit", true)
+	if door and not door:IsA("BasePart") then door = nil end
+	if exit and not exit:IsA("BasePart") then exit = nil end
+	return door, exit
+end
+
+function PortalMath.planes(door, exit)
+	local entry = door.CFrame * CFrame.new(0, 0, -door.Size.Z / 2)
+	return entry * HALF_TURN, exit.CFrame, exit.CFrame * HALF_TURN, entry
+end
 
 -- Both frames look along the direction of travel. Positive local Z
 -- is the approach side. Intersect the segment with the actual rectangle.

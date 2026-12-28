@@ -1,5 +1,11 @@
 -- Distances are in studs. Cooldowns are in seconds.
 return table.freeze({
+	ENABLED = true, -- turn off portal travel and previews in all places
+	SHOW_PREVIEWS = true, -- false keeps server travel without the viewport renderer
+	PREDICT_CROSSINGS = true, -- immediate local view, server still moves the character
+	PREDICTION_TIMEOUT = 0.45,
+	MAX_STEP = 12,
+	COOLDOWN = 0.15,
 	RANGE = 250,
 	CORRIDOR_DEPTH = 80,
 	STREAM_DISTANCE = 80,
